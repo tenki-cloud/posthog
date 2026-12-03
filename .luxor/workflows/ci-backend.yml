@@ -5276,6 +5276,8 @@ jobs:
             - name: Mint gate check token
               id: gate-token
               if: ${{ always() && github.event_name == 'pull_request' }}
+              # Luxor CI POC: the fork has no GH_APP_POSTHOG_TESTS_* secrets; the gate verdict comes from the step before.
+              continue-on-error: true
               uses: actions/create-github-app-token@1b10c78c7865c340bc4f6099eb2f838309f1e8c3 # v3.1.1
               with:
                 client-id: ${{ secrets.GH_APP_POSTHOG_TESTS_APP_ID }}
@@ -5427,10 +5429,20 @@ jobs:
               with:
                 name: test-durations-plan
                 path: .
+            - name: 'Luxor CI POC: check out the PR merge commit'
+              # Luxor CI checks out the PR head, not GitHub's merge commit (CLO-6097); the verdict scores the merge.
+              id: luxor-merge
+              env:
+                  PR_NUMBER: ${{ github.event.pull_request.number }}
+              run: |
+                  git fetch --no-tags --filter=blob:none --depth=2 origin "refs/pull/${PR_NUMBER}/merge"
+                  git checkout --detach FETCH_HEAD
+                  echo "sha=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
             - name: Run test selection and verdict
               id: verdict
               env:
-                DIFF_BASE: ${{ format('{0}^1', github.sha) }}
+                DIFF_BASE: ${{ format('{0}^1', steps.luxor-merge.outputs.sha) }}
+                GITHUB_SHA: ${{ steps.luxor-merge.outputs.sha }}
                 PR_NUMBER: ${{ github.event.pull_request.number }}
                 PR_SHA: ${{ github.event.pull_request.head.sha }}
                 PR_DRAFT: ${{ toJSON(github.event.pull_request.draft) }}
