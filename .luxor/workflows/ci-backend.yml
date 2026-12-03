@@ -2573,6 +2573,10 @@ jobs:
             - name: Register upstream baseline for migration checks
               run: git fetch --no-tags --prune --depth=1 "$GITHUB_WORKSPACE/upstream-master" HEAD:refs/remotes/upstream/master
             # Now we can consider this PR's migrations
+            - name: 'Luxor CI POC: use the origin URL actions/checkout expects'
+              # Luxor CI's pre-checkout sets origin to <repo>.git; actions/checkout wants it without .git,
+              # otherwise a second checkout here wipes the workspace and fails.
+              run: git remote set-url origin "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY"
             - name: Checkout this PR
               uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
               with:
