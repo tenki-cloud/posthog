@@ -5,9 +5,9 @@
 # This is its own workflow because Depot posts one check for each job of a run, and
 # .depot/workflows/ci-backend.yml would post a skipped check for each of its jobs on every close.
 name: Cancel closed merge queue runs on Depot
+# tenki-cloud fork: Depot triggers removed so Depot CI never runs on this fork.
 on:
-    pull_request:
-        types: [closed]
+    workflow_dispatch:
 permissions:
     contents: read
 jobs:
