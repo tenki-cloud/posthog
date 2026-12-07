@@ -1,0 +1,19 @@
+# Fork-only diagnostic for the Luxor CI recheck: prints the CI agent and guest image stamps of the job VM.
+name: Agent version probe
+on:
+    workflow_dispatch:
+jobs:
+    probe:
+        runs-on: luxor-ubuntu-medium-4c-8g
+        timeout-minutes: 5
+        steps:
+            - name: Print agent and image stamps
+              run: |
+                  set +e
+                  for f in /etc/tenki-ci-agent-version /etc/tenki-ci-agent-sha256 /etc/tenki-runner-image-version /etc/tenki-guest-agent-version /etc/os-release; do
+                      echo "== $f"; cat "$f" 2>&1 | head -5
+                  done
+                  ls /etc | grep -i -E 'tenki|luxor'
+                  for b in tenki-ci-agent tenki-guest-agent; do p=$(command -v $b || ls /usr/local/bin/$b* /opt/*/bin/$b* 2>/dev/null | head -1); echo "== $b -> $p"; [ -n "$p" ] && sha256sum "$p"; done
+                  echo "VIRTUAL_ENV=${VIRTUAL_ENV:-<unset>}"
+                  nproc; free -g | head -2; ulimit -s
