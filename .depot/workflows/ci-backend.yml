@@ -87,50 +87,13 @@
 #   runners and uploads a `test-durations` artifact that shards use when the cache misses.
 
 name: Backend CI on Depot
+# tenki-cloud fork: Depot triggers removed so Depot CI never runs on this fork.
 on:
-    push:
-        branches:
-            - master
-    schedule:
-        # Runs against the newest master state. The merge queue's trunk-merge/** run already
-        # gated every commit before it landed, so this is where master's matrix coverage,
-        # flaky-test baseline, and per-test timing data come from. The 3-hourly cron runs the
-        # full matrix. The other hours run only the default-variant Core shards, the cheap slice
-        # that catches the commonest master breaks. CORE_ONLY_RUN matches the second cron string
-        # exactly, so keep the two in sync. Any other trigger runs the full matrix.
-        # .github/scripts/depot_backend_runs.py tells the two apart by start hour for the
-        # master-red alerter and the timing refresh, so change its schedule constants with these.
-        - cron: '23 */3 * * *'
-        - cron: '23 1,2,4,5,7,8,10,11,13,14,16,17,19,20,22,23 * * *'
     workflow_dispatch:
         inputs:
             clickhouseServerVersion:
                 description: ClickHouse server version. Leave blank for default
                 type: string
-    pull_request:
-        # Eligible source PRs run the snob-selected Django subset (one shard per active segment),
-        # draft or ready; turbo-tests still skip drafts. When selection can't be
-        # trusted, a ready source PR runs the full matrices and a draft skips them.
-        # A ready PR whose Django suite runs only because of a product cascade runs the
-        # selected subset and the products the diff reached in place of the full matrices,
-        # because the merge queue gates that cascade. A missing or failed selection, a
-        # selector full-run request, and a model or migration change still run full. Once a
-        # full run passed on the PR, a selector full-run request runs the subset too. The
-        # DISABLE_QUEUE_GATED_PRODUCT_CASCADES variable turns off only the cascade deferral.
-        # A failed merge queue attempt re-arms full runs for both while Trunk still reports
-        # the failure (.github/scripts/backend-full-run-state.js). Enqueueing again clears
-        # that state, so a re-enqueue, or a push that skips turbo-discover, can miss the
-        # re-arm and leave the failure to the queue.
-        # Add the `run-ci-backend` label to force the full matrices on a PR's next run;
-        # that run removes it right after `changes`, so later pushes select again. The
-        # `no-ci` label silences the workflow on a draft entirely. No
-        # labeled/unlabeled triggers, so a label takes effect from the next push
-        # or from ready_for_review. Every pull request event, merge-queue PRs included,
-        # runs here.
-        # The events_json leg covers .github/new-events-schema-targets.txt wherever legacy
-        # tests run, keeping schema coverage consistent between source PRs and the merge queue.
-        # The `test-new-events-schema` label runs doubled matrices in place of that leg.
-        types: [opened, synchronize, reopened, ready_for_review]
 concurrency:
     # PRs: one group per event; cancel-superseded-runs cancels stale runs. Push: per-SHA so master
     # pushes never cancel each other (check-migrations always completes). `depot ci run` (event `api`)

@@ -11,6 +11,7 @@
 
 name: Actions outage image build
 
+# tenki-cloud fork: Depot triggers removed so Depot CI never runs on this fork.
 on:
     workflow_dispatch:
 

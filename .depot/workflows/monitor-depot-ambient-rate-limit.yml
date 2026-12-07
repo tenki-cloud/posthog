@@ -6,10 +6,8 @@
 # source `depot_ambient`, so the core-bucket alert in the DevEx project covers it.
 # `installation_repositories` on each event tells the installations apart.
 name: Monitor Depot ambient rate limit
+# tenki-cloud fork: Depot triggers removed so Depot CI never runs on this fork.
 on:
-    schedule:
-        # A bucket can run out within minutes of its hourly reset, so a slower poll misses it.
-        - cron: '*/10 * * * *'
     workflow_dispatch:
 permissions:
     contents: read
