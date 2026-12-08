@@ -1671,6 +1671,8 @@ jobs:
               shell: bash
               run: |
                 set +e
+                # Luxor recheck workaround (CLO-6091): an 8 MiB stack, so the deeply nested JSON test fails cleanly instead of aborting.
+                ulimit -s 8192
                 unset GITHUB_TOKEN # reserved var injected by Depot CI; can't override via env: (see workflow env note)
                 # Depot CI injects DEPOT_TOKEN, a registry credential that only the Docker steps above use, so the tests must not inherit it.
                 unset DEPOT_TOKEN
